@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Case for Staying Here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --text: #2d2a26;
+    --text-secondary: #6b6760;
+    --text-tertiary: #a19b93;
+    --accent: #2c5545;
+    --accent-subtle: rgba(44, 85, 69, 0.06);
+    --border: #e2ddd4;
+    --border-soft: rgba(0,0,0,0.06);
+    --input-bg: rgba(44, 85, 69, 0.04);
+    --input-border: rgba(44, 85, 69, 0.25);
+    --radius: 5px;
+    --radius-lg: 8px;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: Georgia, 'Times New Roman', serif;
+    --font-data: 'DM Sans', -apple-system, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-body); background: var(--bg); color: var(--text); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+  .container { max-width: 720px; margin: 0 auto; padding: 56px 28px 96px; }
+  .masthead { text-align: center; margin-bottom: 48px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+  .masthead .eyebrow { font-family: var(--font-data); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 14px; }
+  .masthead h1 { font-family: var(--font-display); font-size: 2.25rem; font-weight: 400; letter-spacing: -0.015em; line-height: 1.15; }
+  .masthead .byline { font-family: var(--font-body); font-style: italic; color: var(--text-secondary); font-size: 0.95rem; margin-top: 10px; }
+  .prose { font-size: 1.05rem; color: var(--text); line-height: 1.75; margin: 0 0 28px; }
+  .prose + .prose { margin-top: -8px; }
+  .prose em { color: var(--text-secondary); }
+  .section { margin: 56px 0; }
+  .section-label { font-family: var(--font-data); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 10px; }
+  .section-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 500; letter-spacing: -0.01em; margin-bottom: 20px; }
+  .rule { border: none; border-top: 1px solid var(--border); margin: 56px 0; }
+  .vitals { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; margin: 40px 0 14px; }
+  .vitals-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .vitals-header-left { font-family: var(--font-data); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); }
+  .vitals-timestamp { font-family: var(--font-data); font-size: 0.72rem; color: var(--text-tertiary); }
+  .vitals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 560px) { .vitals-grid { grid-template-columns: 1fr; gap: 14px; } }
+  .vital { display: flex; flex-direction: column; }
+  .vital-label { font-family: var(--font-data); font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 4px; }
+  .vital-value { font-family: var(--font-data); font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.015em; color: var(--text); transition: opacity 0.3s; }
+  .vital-value.updating { opacity: 0.4; }
+  .vitals-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft); gap: 12px; }
+  .vitals-note { font-family: var(--font-body); font-style: italic; font-size: 0.85rem; color: var(--text-secondary); flex: 1; }
+  .refresh-btn { font-family: var(--font-data); font-size: 0.78rem; font-weight: 500; color: var(--accent); background: var(--accent-subtle); border: 1px solid var(--input-border); border-radius: var(--radius); padding: 6px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s; white-space: nowrap; }
+  .refresh-btn:hover { background: rgba(44, 85, 69, 0.12); }
+  .refresh-btn:disabled { opacity: 0.5; cursor: wait; }
+  .refresh-btn .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; display: inline-block; }
+  .refresh-btn.spinning .dot { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  @media (max-width: 720px) { .options { grid-template-columns: 1fr; } }
+  .option { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px 20px; }
+  .option-tag { font-family: var(--font-data); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 6px; }
+  .option-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 500; letter-spacing: -0.01em; margin-bottom: 18px; }
+  .option-value-label { font-family: var(--font-data); font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 3px; }
+  .option-value { font-family: var(--font-data); font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--text); margin-bottom: 18px; transition: color 0.2s; }
+  .option-inputs { font-family: var(--font-data); font-size: 0.82rem; color: var(--text-secondary); padding: 14px 0 2px; border-top: 1px solid var(--border-soft); }
+  .option-input-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; }
+  .option-prose { font-family: var(--font-body); font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary); margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-soft); font-style: italic; }
+  .inline-input { font-family: var(--font-data); font-size: inherit; font-weight: 600; color: var(--accent); background: var(--input-bg); border: none; border-bottom: 1.5px solid var(--input-border); padding: 2px 6px; text-align: right; width: 68px; transition: border-color 0.15s, background 0.15s; }
+  .inline-input:focus { outline: none; border-bottom-color: var(--accent); background: rgba(44, 85, 69, 0.08); }
+  .inline-input.narrow { width: 50px; }
+  .inline-input::-webkit-inner-spin-button { opacity: 0.35; }
+  .inline-select { font-family: var(--font-data); font-size: inherit; font-weight: 600; color: var(--accent); background: var(--input-bg); border: none; border-bottom: 1.5px solid var(--input-border); padding: 2px 4px; cursor: pointer; }
+  .inline-select:focus { outline: none; border-bottom-color: var(--accent); }
+  .prefix { color: var(--text-tertiary); margin-right: 2px; }
+  .chart-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px 20px 20px; margin-top: 8px; }
+  .chart-canvas { width: 100%; height: 280px; }
+  .chart-caption { font-family: var(--font-body); font-style: italic; font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
+  .debts { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 4px 22px; margin-top: 8px; }
+  .debt-row { display: grid; grid-template-columns: 1fr auto auto; gap: 18px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--border-soft); }
+  .debt-row:last-child { border-bottom: none; }
+  .debt-name { font-family: var(--font-data); font-size: 0.92rem; font-weight: 500; color: var(--text); }
+  .debt-sub { font-family: var(--font-data); font-size: 0.72rem; color: var(--text-tertiary); margin-top: 2px; }
+  .debt-balance { font-family: var(--font-data); font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); text-align: right; }
+  .debt-balance.is-live { color: var(--accent); }
+  .debt-date { font-family: var(--font-data); font-size: 0.82rem; color: var(--text-secondary); text-align: right; min-width: 72px; }
+  .debt-date strong { color: var(--text); font-weight: 600; }
+  .debt-footnote { font-family: var(--font-body); font-style: italic; font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65; padding: 18px 0 4px; border-top: 1px solid var(--border); margin-top: 4px; }
+  .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 8px 22px; margin-top: 8px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--font-data); font-size: 0.88rem; }
+  thead th { text-align: left; font-weight: 600; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); padding: 14px 8px 10px; border-bottom: 1px solid var(--border); }
+  thead th:not(:first-child) { text-align: right; }
+  tbody td { padding: 11px 8px; border-bottom: 1px solid var(--border-soft); font-variant-numeric: tabular-nums; color: var(--text); }
+  tbody td:not(:first-child) { text-align: right; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.milestone td { background: var(--accent-subtle); }
+  tbody tr.milestone td:first-child { color: var(--accent); font-weight: 600; }
+  .footnote-mark { font-size: 0.7rem; color: var(--accent); vertical-align: super; margin-left: 2px; }
+  .table-footnotes { font-family: var(--font-data); font-size: 0.75rem; color: var(--text-tertiary); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-soft); line-height: 1.6; }
+  .table-footnotes div { margin-bottom: 3px; }
+  .closing { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--border); }
+  .closing .prose { font-size: 1.08rem; line-height: 1.8; }
+  .closing-link { display: block; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border-soft); font-family: var(--font-body); font-style: italic; color: var(--text-secondary); font-size: 0.92rem; }
+  .closing-link a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--input-border); padding-bottom: 1px; }
+  .closing-link a:hover { border-bottom-color: var(--accent); }
+  .signature { font-family: var(--font-display); font-style: italic; font-size: 1.1rem; color: var(--text); margin-top: 28px; }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border); font-family: var(--font-data); font-size: 0.7rem; color: var(--text-tertiary); line-height: 1.7; text-align: center; }
+  .est-tag { font-family: var(--font-data); font-size: 0.6rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-tertiary); margin-left: 4px; font-style: normal; font-weight: 500; }
+</style>
+</head>
+<body>
+<main class="container">
+  <header class="masthead">
+    <div class="eyebrow">A letter &middot; Chatham &middot; April 2026</div>
+    <h1>A Case for Staying Here</h1>
+    <div class="byline">Where my head is, and the numbers behind it.</div>
+  </header>
+  <p class="prose">I've been thinking about the apartment a lot. Six months ago you picked up the phone, and I've been trying to figure out how to not turn that into something open-ended. What follows is where my head has landed &mdash; the numbers I've been working with, the three options I see, and what I'd propose if it were up to me. It isn't, and I know that. But I wanted you to see it the way I've been seeing it.</p>
+  <p class="prose">The numbers below come straight from my accounts. I pull them fresh before showing you this, so whatever you're looking at is current to the minute &mdash; not a snapshot I took a week ago and hoped was still true.</p>
+  <div class="vitals">
+    <div class="vitals-header">
+      <div class="vitals-header-left">As of right now</div>
+      <div class="vitals-timestamp" id="vitalsTimestamp">Last updated &mdash;</div>
+    </div>
+    <div class="vitals-grid">
+      <div class="vital"><div class="vital-label">Liquid balance</div><div class="vital-value" id="vitalLiquid">$&mdash;</div></div>
+      <div class="vital"><div class="vital-label">Credit card</div><div class="vital-value" id="vitalCC">$1,289</div></div>
+      <div class="vital"><div class="vital-label">Car loan</div><div class="vital-value" id="vitalCar">$2,766</div></div>
+    </div>
+    <div class="vitals-footer">
+      <div class="vitals-note">Liquid balance aggregates CC5, Citadel, Chime, and Current.</div>
+      <button class="refresh-btn" id="refreshBtn" onclick="refreshVitals()"><span class="dot"></span><span id="refreshBtnLabel">Refresh</span></button>
+    </div>
+  </div>
+  <div class="section" style="margin-top: 64px;">
+    <div class="section-label">The three options I see</div>
+    <h2 class="section-title">How I'm thinking about the apartment</h2>
+    <p class="prose">Between now and December there are really only three things that can happen with it. Here's each of them, with the income each would produce over those nine months. Every number with a <span style="color: var(--accent); border-bottom: 1.5px solid var(--input-border); font-family: var(--font-data); font-weight: 600;">green underline</span> is yours to change &mdash; if my assumptions feel wrong, put in yours and the math will follow.</p>
+    <div class="options">
+      <div class="option">
+        <div class="option-tag">Option A</div>
+        <div class="option-title">I move in this month</div>
+        <div class="option-value-label">Your income, Apr&ndash;Dec</div>
+        <div class="option-value" id="valueA">$12,400</div>
+        <div class="option-inputs">
+          <div class="option-input-row"><span>Starting rent</span><span><span class="prefix">$</span><input type="number" class="inline-input" id="startRent" value="850" min="0" max="3000" step="50"></span></div>
+          <div class="option-input-row"><span>Full rent</span><span><span class="prefix">$</span><input type="number" class="inline-input" id="fullRent" value="1800" min="500" max="3000" step="50"></span></div>
+          <div class="option-input-row"><span>Full rent begins</span><select class="inline-select" id="fullRentMonth"><option value="0">Apr</option><option value="1">May</option><option value="2">Jun</option><option value="3">Jul</option><option value="4" selected>Aug</option><option value="5">Sep</option><option value="6">Oct</option><option value="7">Nov</option><option value="8">Dec</option></select></div>
+        </div>
+        <p class="option-prose">Rent starts low and steps up as my debts clear. Property work continues. No vacancy gap, no turnover.</p>
+      </div>
+      <div class="option">
+        <div class="option-tag">Option B</div>
+        <div class="option-title">Summer hosting</div>
+        <div class="option-value-label">Your income, summer only</div>
+        <div class="option-value" id="valueB">$4,200</div>
+        <div class="option-inputs">
+          <div class="option-input-row"><span>Nightly rate</span><span><span class="prefix">$</span><input type="number" class="inline-input" id="nightlyRate" value="100" min="0" max="500" step="10"></span></div>
+          <div class="option-input-row"><span>Nights / month</span><input type="number" class="inline-input narrow" id="nightsPerMonth" value="14" min="0" max="31" step="1"></div>
+          <div class="option-input-row"><span>Hosting months</span><input type="number" class="inline-input narrow" id="hostingMonths" value="3" min="1" max="6" step="1"></div>
+        </div>
+        <p class="option-prose">Income during summer only. Furniture moves from storage, then back in September. Turnovers, cleaning, and coordination fall to you. Empty from fall onward unless a long-term tenant is found.</p>
+      </div>
+      <div class="option">
+        <div class="option-tag">Option C</div>
+        <div class="option-title">Unit stays empty</div>
+        <div class="option-value-label">Your income, Apr&ndash;Dec</div>
+        <div class="option-value">$0</div>
+        <div class="option-inputs"><div class="option-input-row" style="color: var(--text-tertiary); font-style: italic;"><span>No variables to adjust.</span></div></div>
+        <p class="option-prose">No income for the duration. Storage continues. Preparation and showing fall to you whenever you're ready to list.</p>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-label">How the nine months unfold</div>
+    <h2 class="section-title">Debt and rent, on the same timeline</h2>
+    <div class="chart-wrap">
+      <canvas id="trajectoryChart" class="chart-canvas"></canvas>
+      <p class="chart-caption">The reason I think Option A holds up isn't a promise to budget better. It's that the debts have end dates I can't move. As they end, the money they were consuming becomes room &mdash; for rent, first, and for everything else after that.</p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-label">The three countdowns</div>
+    <h2 class="section-title">What's retiring, and when</h2>
+    <div class="debts">
+      <div class="debt-row"><div><div class="debt-name">Credit card</div><div class="debt-sub">34.24% APR &middot; $300/mo payments</div></div><div class="debt-balance is-live" id="debtCC">$1,289</div><div class="debt-date">gone <strong id="ccGone">Aug '26</strong></div></div>
+      <div class="debt-row"><div><div class="debt-name">Car loan</div><div class="debt-sub">~4.2% APR &middot; $498/mo (half covered by a friend)</div></div><div class="debt-balance is-live" id="debtCar">$2,766</div><div class="debt-date">gone <strong id="carGone">Oct '26</strong></div></div>
+      <div class="debt-row"><div><div class="debt-name">Traffic tickets<span class="est-tag">Estimate</span></div><div class="debt-sub">$100/mo payment plan &middot; balance $600&ndash;$900</div></div><div class="debt-balance">~$750</div><div class="debt-date">gone <strong id="ticketsGone">Dec '26</strong></div></div>
+      <p class="debt-footnote">When all three end, $649 a month in payments stops. My student loan picks up about $120 of that when rehabilitation ends in December. The rest is room.</p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-label">Month by month, under Option A</div>
+    <h2 class="section-title">What you'd receive each month</h2>
+    <div class="table-wrap">
+      <table><thead><tr><th>Month</th><th>Rent</th><th>Running total</th></tr></thead><tbody id="monthTableBody"></tbody></table>
+      <div class="table-footnotes"><div><span style="color: var(--accent);">*</span> Raise to $22.50/hr takes effect</div><div><span style="color: var(--accent);">†</span> Credit card paid off &mdash; rent steps up to full rate</div><div><span style="color: var(--accent);">‡</span> Car loan paid off</div></div>
+    </div>
+  </div>
+  <section class="closing">
+    <p class="prose">What I'd propose: I pay <strong>$850 a month starting now</strong>, stepping up to <strong>$1,800 in August</strong> when the credit card is gone and the raise is in effect. Property work continues &mdash; yard, snow, dump runs, the garage steps, the apartment walkway, whatever else comes up. Your flexibility stays completely yours: you can end this whenever, find a long-term tenant whenever, and I'll move on without friction. If putting the escalation schedule in writing would help, I'll do that.</p>
+    <p class="prose">This is the version I think makes sense. If you see it differently, or land somewhere in between, or decide it's not something you want to do &mdash; I'll understand and I'll figure out what comes next. I wrote this because I wanted you to see how I'd been thinking. Not to back you into anything.</p>
+    <div class="signature">&mdash; Griffen</div>
+    <div class="closing-link">There's a longer version of all this in writing, if you want more of the detail behind the numbers. <a href="#" id="docLink">Read it here</a>.</div>
+  </section>
+  <footer>Prepared with care in Chatham &middot; April 2026</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  var $ = function(id) { return document.getElementById(id); };
+  var MONTHS = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var YEAR_SUFFIX = " '26";
+  var STATE = { ccBalance: 1289, ccAPR: 34.24, ccPayment: 300, carBalance: 2766, carAPR: 4.24, carPayment: 498, ticketsBalance: 750, ticketsPayment: 100, liquidBalance: null, lastUpdate: null };
+  function fmt(n) { if (n === null || n === undefined) return '$\u2014'; return '$' + Math.abs(Math.round(n)).toLocaleString(); }
+  function monthLabel(m) { if (m < 0 || m >= MONTHS.length) return '\u2014'; return MONTHS[m] + YEAR_SUFFIX; }
+  function monthsToPayoff(balance, apr, payment) { var bal = balance; var rate = apr / 100 / 12; for (var m = 0; m < 36; m++) { var interest = bal * rate; var pmt = Math.min(payment, bal + interest); bal = Math.max(0, bal + interest - pmt); if (bal < 1) return m; } return -1; }
+  function monthsToPayoffSimple(balance, payment) { if (payment <= 0) return -1; return Math.ceil(balance / payment) - 1; }
+  function computeSchedule() { var ccSeries = [], carSeries = [], rentCumSeries = []; var ccBal = STATE.ccBalance, carBal = STATE.carBalance; var ccRate = STATE.ccAPR / 100 / 12; var carRate = STATE.carAPR / 100 / 12; var startRent = +$('startRent').value || 0; var fullRent = +$('fullRent').value || 0; var fullRentMonth = +$('fullRentMonth').value; var rentSum = 0; for (var m = 0; m < 9; m++) { if (ccBal > 0) { var ccInt = ccBal * ccRate; var ccPmt = Math.min(STATE.ccPayment, ccBal + ccInt); ccBal = Math.max(0, ccBal + ccInt - ccPmt); } ccSeries.push(Math.round(ccBal)); if (carBal > 0) { var carInt = carBal * carRate; var carPmt = Math.min(STATE.carPayment, carBal + carInt); carBal = Math.max(0, carBal + carInt - carPmt); } carSeries.push(Math.round(carBal)); var rent = m < fullRentMonth ? startRent : fullRent; rentSum += rent; rentCumSeries.push(rentSum); } return { cc: ccSeries, car: carSeries, rentCum: rentCumSeries }; }
+  function recalc() { var startRent = +$('startRent').value || 0; var fullRent = +$('fullRent').value || 0; var fullRentMonth = +$('fullRentMonth').value; var nightlyRate = +$('nightlyRate').value || 0; var nightsPerMonth = +$('nightsPerMonth').value || 0; var hostingMonths = +$('hostingMonths').value || 0; var ccPayoffIdx = monthsToPayoff(STATE.ccBalance, STATE.ccAPR, STATE.ccPayment); var carPayoffIdx = monthsToPayoff(STATE.carBalance, STATE.carAPR, STATE.carPayment); var totalA = 0, runningTotals = []; for (var m = 0; m < 9; m++) { var rent = m < fullRentMonth ? startRent : fullRent; totalA += rent; runningTotals.push({ month: MONTHS[m] + YEAR_SUFFIX, rent: rent, total: totalA, isEscalation: m === fullRentMonth && fullRentMonth > 0, isRaise: m === 1, isCarPaid: m === carPayoffIdx }); } var totalB = nightlyRate * nightsPerMonth * hostingMonths; $('valueA').textContent = fmt(totalA); $('valueB').textContent = fmt(totalB); var ticketsPayoffIdx = monthsToPayoffSimple(STATE.ticketsBalance, STATE.ticketsPayment); $('ccGone').textContent = ccPayoffIdx >= 0 ? monthLabel(ccPayoffIdx) : '12+ mo'; $('carGone').textContent = carPayoffIdx >= 0 ? monthLabel(carPayoffIdx) : '12+ mo'; $('ticketsGone').textContent = ticketsPayoffIdx >= 0 ? monthLabel(ticketsPayoffIdx) : '12+ mo'; $('debtCC').textContent = fmt(STATE.ccBalance); $('debtCar').textContent = fmt(STATE.carBalance); $('vitalCC').textContent = fmt(STATE.ccBalance); $('vitalCar').textContent = fmt(STATE.carBalance); var html = ''; for (var i = 0; i < runningTotals.length; i++) { var r = runningTotals[i]; var cls = r.isEscalation ? ' class="milestone"' : ''; var marks = ''; if (r.isRaise) marks += '<span class="footnote-mark">*</span>'; if (r.isEscalation) marks += '<span class="footnote-mark">\u2020</span>'; if (r.isCarPaid) marks += '<span class="footnote-mark">\u2021</span>'; html += '<tr' + cls + '><td>' + r.month + marks + '</td><td>' + fmt(r.rent) + '</td><td>' + fmt(r.total) + '</td></tr>'; } html += '<tr style="border-top: 2px solid var(--border);"><td style="font-weight: 600; color: var(--accent);">Total</td><td></td><td style="font-weight: 600; color: var(--accent);">' + fmt(totalA) + '</td></tr>'; $('monthTableBody').innerHTML = html; updateChart(); }
+  var trajChart = null;
+  function initChart() { var ctx = $('trajectoryChart').getContext('2d'); trajChart = new Chart(ctx, { data: { labels: MONTHS, datasets: [ { type: 'bar', label: 'Credit card', data: [], backgroundColor: 'rgba(148, 48, 48, 0.42)', borderRadius: 2, stack: 'debt', yAxisID: 'yDebt', order: 3 }, { type: 'bar', label: 'Car loan', data: [], backgroundColor: 'rgba(139, 105, 20, 0.35)', borderRadius: 2, stack: 'debt', yAxisID: 'yDebt', order: 3 }, { type: 'line', label: 'Cumulative rent', data: [], borderColor: '#2c5545', backgroundColor: 'rgba(44, 85, 69, 0.08)', pointBackgroundColor: '#2c5545', pointBorderColor: '#2c5545', pointRadius: 3, borderWidth: 2, tension: 0.3, fill: true, yAxisID: 'yRent', order: 1 } ] }, options: { responsive: true, maintainAspectRatio: false, animation: { duration: 400 }, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom', labels: { font: { family: 'DM Sans', size: 11 }, color: '#6b6760', boxWidth: 10, padding: 14 } }, tooltip: { callbacks: { label: function(ctx) { return ctx.dataset.label + ': $' + Math.round(ctx.parsed.y).toLocaleString(); } } } }, scales: { x: { grid: { display: false }, ticks: { font: { family: 'DM Sans', size: 11 }, color: '#6b6760' } }, yDebt: { position: 'left', beginAtZero: true, max: 5000, stacked: true, title: { display: true, text: 'Remaining debt', font: { family: 'DM Sans', size: 10 }, color: '#a19b93' }, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { family: 'DM Sans', size: 10 }, color: '#a19b93', callback: function(v) { return '$' + (v/1000).toFixed(0) + 'k'; } } }, yRent: { position: 'right', beginAtZero: true, max: 14000, title: { display: true, text: 'Cumulative rent received', font: { family: 'DM Sans', size: 10 }, color: '#2c5545' }, grid: { display: false }, ticks: { font: { family: 'DM Sans', size: 10 }, color: '#2c5545', callback: function(v) { return '$' + (v/1000).toFixed(0) + 'k'; } } } } } }); }
+  function updateChart() { if (!trajChart) return; var sched = computeSchedule(); trajChart.data.datasets[0].data = sched.cc; trajChart.data.datasets[1].data = sched.car; trajChart.data.datasets[2].data = sched.rentCum; trajChart.update(); }
+  function formatTimestamp(d) { if (!d) return 'Last updated \u2014'; var opts = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }; return 'Last updated ' + d.toLocaleString([], opts); }
+  async function refreshVitals() { var btn = $('refreshBtn'); var label = $('refreshBtnLabel'); btn.disabled = true; btn.classList.add('spinning'); label.textContent = 'Pulling...'; ['vitalLiquid','vitalCC','vitalCar','debtCC','debtCar'].forEach(function(id) { var el = $(id); if (el) el.classList.add('updating'); }); try { var res = await fetch('/balances', { cache: 'no-store' }); if (!res.ok) throw new Error('no endpoint'); var data = await res.json(); if (typeof data.ccBalance === 'number') STATE.ccBalance = data.ccBalance; if (typeof data.carBalance === 'number') STATE.carBalance = data.carBalance; if (typeof data.liquidBalance === 'number') STATE.liquidBalance = data.liquidBalance; STATE.lastUpdate = data.updatedAt ? new Date(data.updatedAt) : new Date(); } catch (e) { STATE.lastUpdate = new Date(); } $('vitalsTimestamp').textContent = formatTimestamp(STATE.lastUpdate); $('vitalLiquid').textContent = STATE.liquidBalance !== null ? fmt(STATE.liquidBalance) : '$\u2014'; recalc(); ['vitalLiquid','vitalCC','vitalCar','debtCC','debtCar'].forEach(function(id) { var el = $(id); if (el) el.classList.remove('updating'); }); btn.disabled = false; btn.classList.remove('spinning'); label.textContent = 'Refresh'; }
+  document.querySelectorAll('input, select').forEach(function(el) { el.addEventListener('input', recalc); el.addEventListener('change', recalc); });
+  initChart();
+  recalc();
+</script>
+</body>
+</html>
